@@ -1,0 +1,40 @@
+"""
+main.py
+
+Orquestrador da esteira de automação. Em um cenário real, cada "robô"
+cuida de uma rotina diferente do ERP e este script (ou o encadeamento via
+subprocess dentro de cada robô) garante que todas sejam executadas em
+sequência, sem necessidade de disparo manual de cada uma.
+"""
+
+import os
+import sys
+import subprocess
+from datetime import datetime
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+
+def log(msg):
+    print(msg)
+    with open("logs.txt", "a", encoding="utf-8") as f:
+        f.write(f"{datetime.now()} - {msg}\n")
+
+
+def executar(script_relativo):
+    caminho = os.path.join(BASE_DIR, script_relativo)
+    log(f"Executando: {script_relativo}")
+    subprocess.run([sys.executable, caminho])
+
+
+if __name__ == "__main__":
+    log("=== Iniciando esteira de automação ===")
+
+    # Ajuste esta lista conforme as rotinas reais do seu ambiente.
+    # Cada robô, ao final, também pode acionar o próximo via
+    # encerrar_e_executar_proximo() — este orquestrador serve como
+    # ponto de entrada único (ex: para ser chamado pelo Agendador de
+    # Tarefas do Windows / cron).
+    executar("robo_aprovacao_erp.py")
+
+    log("=== Esteira de automação finalizada ===")
